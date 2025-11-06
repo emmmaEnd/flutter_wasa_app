@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
+import 'package:pryandroid/database/product_dao.dart';
+import 'package:pryandroid/database/user_dao.dart';
+import 'package:pryandroid/models/user.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,13 +14,32 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   var _selectedTab = _SelectedTab.home;
+  // Valores inicializados
+  final _productDao = ProductDao();
+  final _userDao = UserDao();
+  User? _user;
+  // Productos
+  @override
+  void initState() {
+    super.initState();
+    _loadUserAndFavorites();
+  }
 
+  Future<void> _loadUserAndFavorites() async {
+    final u = await _userDao.getLastAccessUser();
+    final idU = u?.idUsuario ?? 1; // fallback
+    for (final p in products) {
+      p.isFavorite = await _productDao.isFavorite(idU, p);
+    }
+    if (mounted) setState(() => _user = u);
+  }
+  //
   void _onTabTapped(int index) {
     final tab = _SelectedTab.values[index];
     if (tab == _SelectedTab.cart) {
-      Navigator.pushReplacementNamed(context, "/cart");
+      Navigator.pushNamed(context, "/cart");
     } else if (tab == _SelectedTab.profile) {
-      Navigator.pushReplacementNamed(context, "/profile");
+      Navigator.pushNamed(context, "/profile");
     } else {
       setState(() {
         _selectedTab = tab;
@@ -45,10 +68,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text("Welcome", style: TextStyle(color: Colors.white)),
-                        Text("Mr. Yev Yev",
-                            style: TextStyle(
+                      children: [
+                        const Text("Welcome", style: TextStyle(color: Colors.white)),
+                        Text(_user?.nombre ?? "Mr. Yev Yev",
+                            style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white)),
                       ],
@@ -118,9 +141,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     elevation: 3,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        Navigator.pushNamed(context, "/product",
-                            arguments: product);
+                      onTap: () async {
+                        await Navigator.pushNamed(context, "/product", arguments: product);
+                        await _loadUserAndFavorites(); 
                       },
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,11 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   top: 8,
                                   right: 8,
                                   child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        product.isFavorite =
-                                            !product.isFavorite;
-                                      });
+                                    onTap: () async {
+                                      setState(() => product.isFavorite = !product.isFavorite);
+                                      final idU = _user?.idUsuario ?? 1;
+                                      await _productDao.setFavorite(idU, product, product.isFavorite);
                                     },
                                     child: Icon(
                                       product.isFavorite

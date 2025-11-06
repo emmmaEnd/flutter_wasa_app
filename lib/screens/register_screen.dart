@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:pryandroid/database/user_dao.dart';
+import 'package:pryandroid/models/user.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -106,29 +108,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               // boton de registro
               ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    Fluttertoast.showToast(
-                    msg: "Registro exitoso",
-                    toastLength: Toast.LENGTH_SHORT,
-                    gravity: ToastGravity.BOTTOM,
-                    backgroundColor: Colors.black,
-                    textColor: Colors.white,
-                    fontSize: 16.0,
-                  );
-                    // limpiar formulario
-                    conName.clear();
-                    conEmail.clear();
-                    conPwd.clear();
-                    setState(() {
-                      _avatar = null;
-                    });
-                    Navigator.pushReplacementNamed(context, "/home");
+                onPressed: () async {
+                  if (!_formKey.currentState!.validate()) return;
 
+                  final dao = UserDao();
+                  final email = conEmail.text.trim();
+
+                  if (await dao.existsByEmail(email)) {
+                    Fluttertoast.showToast(msg: "Ese correo ya está registrado");
+                    return;
                   }
+
+                  await dao.insert(User(
+                    nombre: conName.text.trim(),
+                    email: email,
+                    clave: conPwd.text,
+                    foto: _avatar?.path,
+                    fechaUltimoAcceso: DateTime.now().toIso8601String(),
+                  ));
+
+                  Fluttertoast.showToast(msg: "Registro exitoso");
+                  conName.clear(); conEmail.clear(); conPwd.clear();
+                  setState(() { _avatar = null; });
+                  Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
                 },
                 child: const Text("Registrar"),
-              )
+              ),
             ],
           ),
         ),

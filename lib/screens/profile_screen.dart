@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pryandroid/database/user_dao.dart';
+import 'package:pryandroid/models/user.dart';
+
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,10 +13,25 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   var _selectedTab = _SelectedTab.profile;
 
+  final _userDao = UserDao();
+  User? _user;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  Future<void> _loadUser() async {
+    final u = await _userDao.getLastAccessUser();
+    if (mounted) setState(() => _user = u);
+  }
+
+
   void _onTabTapped(int index) {
     final tab = _SelectedTab.values[index];
     if (tab == _SelectedTab.home) {
-      Navigator.pushReplacementNamed(context, "/home");
+      Navigator.pushNamed(context, "/home");
     } else if (tab == _SelectedTab.cart) {
       Navigator.pushReplacementNamed(context, "/cart");
     } else {
@@ -101,13 +119,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.pinkAccent,
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Column(
-                children: const [
-                  CircleAvatar(
+                children: [
+                  const CircleAvatar(
                     radius: 45,
                     backgroundImage: AssetImage("assets/profile.png"),
                   ),
-                  SizedBox(height: 6),
-                  Text("Yev Yev",
+                  const SizedBox(height: 6),
+                  Text(_user?.nombre ?? "Yev Yev",
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 35,
@@ -123,6 +141,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildOption(Icons.person, "My Information"),
             _buildOption(Icons.location_on, "Address"),
             _buildOption(Icons.payment, "Payment"),
+            _buildOption(Icons.calendar_today, "Calendar", onTap: () {
+              Navigator.pushNamed(context, "/calendar");
+            }),
             _buildOption(Icons.favorite, "My Wishlist"),
             _buildOption(Icons.coffee, "Cafe Following"),
             _buildOption(Icons.history, "Refund"),

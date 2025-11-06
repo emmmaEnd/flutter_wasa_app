@@ -8,6 +8,9 @@ import 'package:pryandroid/screens/profile_screen.dart';
 import 'package:pryandroid/models/product.dart';
 import 'package:pryandroid/utils/theme_app.dart';
 import 'package:pryandroid/utils/value_listener.dart';
+import 'package:pryandroid/screens/checkout_screen.dart';
+import 'package:pryandroid/screens/calendar_screen.dart';
+import 'package:pryandroid/screens/payment_success_screen.dart';
 
 void main() => runApp(const MyApp());
 
@@ -26,6 +29,9 @@ class MyApp extends StatelessWidget {
             "/register": (context) => const RegisterScreen(),
             "/cart": (context) => const CartScreen(),
             "/profile": (context) => const ProfileScreen(),
+            "/checkout": (context) => const CheckoutScreen(),        
+            "/payment_success": (context) => const PaymentSuccessScreen(), 
+            "/calendar": (context) => const CalendarScreen(),
           },
           onGenerateRoute: (settings) {
             if (settings.name == "/product") {

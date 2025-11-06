@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
-import '../screens/product_detail.dart';
+import 'package:pryandroid/database/cart_dao.dart';
+import 'package:pryandroid/database/db_helper.dart';        
+import 'package:pryandroid/models/order_line.dart';         
+import 'package:pryandroid/screens/checkout_screen.dart';   
+import 'package:pryandroid/database/product_dao.dart';
+import 'package:pryandroid/database/user_dao.dart';
+import 'package:pryandroid/models/user.dart';
+
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -14,14 +21,55 @@ enum DrinkSize { small, medium, large }
 enum Percent { p10, p20, p50, p100 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  final _cartDao = CartDao();
+
   // sin selección por defecto
   DrinkSize? _size;
   Percent? _ice;
   Percent? _sugar;
+  // usuario actual
+  final _productDao = ProductDao();
+  User? _user;
 
   bool get _allSelected => _size != null && _ice != null && _sugar != null;
 
   static const _bottomBarHeight = 76.0; // altura aprox. de la barra fija
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  Future<void> _loadUser() async {
+    final u = await UserDao().getLastAccessUser();
+    if (mounted) setState(() => _user = u);
+  }
+
+  // asegura que el producto existe en tbl_productos y devuelve su id
+  Future<int> _ensureProductId(Product p) async {
+    final db = await DBHelper().database;
+    final found = await db.query(
+      'tbl_productos',
+      where: 'nombre = ?',
+      whereArgs: [p.name],
+      limit: 1,
+    );
+    if (found.isNotEmpty) {
+      return found.first['id_producto'] as int;
+    }
+    // inserta si no existe
+    final id = await db.insert('tbl_productos', {
+      'nombre': p.name,
+      'imagen': p.image,
+      'old_price': p.oldPrice,
+      'price': p.price,
+      'rating': p.rating,
+      'stars': p.stars,
+      'descripcion': p.description,
+    });
+    return id;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +115,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       context,
                       icon: p.isFavorite ? Icons.favorite : Icons.favorite_border,
                       color: p.isFavorite ? Colors.pink : Colors.white,
-                      onTap: () {
-                        setState(() {
-                          p.isFavorite = !p.isFavorite;
-                        });
+                      onTap: () async {
+                        setState(() => p.isFavorite = !p.isFavorite);
+                        final idU = _user?.idUsuario ?? 1;
+                        await _productDao.setFavorite(idU, p, p.isFavorite);
                       },
                     ),
                   ),
@@ -217,18 +265,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       bottomNavigationBar: _BottomActionsBar(
         enabled: _allSelected,
         onAddToCart: _allSelected
-            ? () {
-                setState(() {
-                  if (!p.inCart) {
-                    p.inCart = true;
-                    p.cartCount = 1;
-                  } else {
-                    p.cartCount++;
-                  }
-                });
+            ? () async {
+                await _cartDao.addProduct(p, qty: 1);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Agregado al carrito')),
+                  );
+                  setState(() {}); 
+                }
               }
             : null,
-        onBuyNow: _allSelected ? () {} : null,
+        onBuyNow: _allSelected
+            ? () async {
+                // Asegura id_producto y navega a Checkout con 1 línea
+                final idProd = await _ensureProductId(p);
+                final line = OrderLine(
+                  idProducto: idProd,
+                  nombre: p.name,
+                  imagen: p.image,
+                  precio: p.price,
+                  cantidad: 1,
+                );
+                if (!mounted) return;
+                Navigator.pushNamed(
+                  context,
+                  '/checkout',
+                  arguments: CheckoutArgs(lines: [line], fromCart: false),
+                );
+              }
+            : null,
       ),
     );
   }
