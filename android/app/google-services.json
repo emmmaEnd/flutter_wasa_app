@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "712537174118",
+    "project_id": "chat1colegio",
+    "storage_bucket": "chat1colegio.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:712537174118:android:55aeaabb032a927e4bbda7",
+        "android_client_info": {
+          "package_name": "com.proyecto.cinco"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDodiarS7E_EUilYZL-Q0bYryUCkXO_DAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:712537174118:android:1045ea575a65babf4bbda7",
+        "android_client_info": {
+          "package_name": "com.proyecto.seis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDodiarS7E_EUilYZL-Q0bYryUCkXO_DAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
