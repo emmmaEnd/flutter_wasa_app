@@ -9,10 +9,43 @@ class TecChatApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFFDF8634),
+      brightness: Brightness.light,
+    ).copyWith(
+      primary: const Color(0xFFDF8634),
+      secondary: const Color(0xFFF0B046),
+    );
+
     return MaterialApp(
       title: 'Tec Chat xd',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: const Color(0xFFFFF7EE),
+        appBarTheme: AppBarTheme(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: Colors.white,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          indicatorColor: colorScheme.secondary.withOpacity(0.35),
+        ),
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: Colors.white,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: colorScheme.primary),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: colorScheme.secondary.withOpacity(0.7)),
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
       home: const PhoneAuthGate(),
     );
   }
